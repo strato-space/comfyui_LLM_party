@@ -1,3 +1,5 @@
+import copy
+
 class show_text_party:
     @classmethod
     def INPUT_TYPES(s):
@@ -35,7 +37,9 @@ class show_text_party:
                     None,
                 )
                 if node:
-                    node["widgets_values"] = [text]
+                    # Reset old widget content before writing current execution value.
+                    node["widgets_values"] = []
+                    node["widgets_values"].append(copy.deepcopy(text))
 
         return {"ui": {"text": text}, "result": (text,)}
 
