@@ -1,6 +1,18 @@
 import copy
 
 class show_text_party:
+    @staticmethod
+    def _last_text_value(value):
+        """
+        Keep UI deterministic: for list/nested-list inputs display only the latest item.
+        Preserve list semantics in `result` for graph compatibility.
+        """
+        while isinstance(value, list) and len(value) > 0:
+            value = value[-1]
+        if value is None:
+            return ""
+        return str(value)
+
     @classmethod
     def INPUT_TYPES(s):
         return {
@@ -22,6 +34,8 @@ class show_text_party:
     CATEGORY = "大模型派对（llm_party）/文本（text）"
 
     def notify(self, text, unique_id=None, extra_pnginfo=None):
+        ui_text = self._last_text_value(text)
+
         if unique_id is not None and extra_pnginfo is not None:
             if not isinstance(extra_pnginfo, list):
                 print("Error: extra_pnginfo is not a list")
@@ -39,9 +53,9 @@ class show_text_party:
                 if node:
                     # Reset old widget content before writing current execution value.
                     node["widgets_values"] = []
-                    node["widgets_values"].append(copy.deepcopy(text))
+                    node["widgets_values"].append(copy.deepcopy(ui_text))
 
-        return {"ui": {"text": text}, "result": (text,)}
+        return {"ui": {"text": [ui_text]}, "result": (text,)}
 
 
 class About_us:
